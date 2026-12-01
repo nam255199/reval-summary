@@ -9,7 +9,7 @@ spirit of `pg_gather`) with findings and recommendations for DBAs and support en
 - Read-only: it runs only INFO / CONFIG GET / CLUSTER INFO|NODES / SLOWLOG GET / LATENCY / MEMORY / CLIENT LIST / ACL LIST.
   The optional `--bigkeys` runs SCAN, which adds load.
 - Discovers every node from the seed (`CLUSTER NODES`, or the primary/replica links in `INFO replication`).
-- Secrets are redacted (`requirepass`, `masterauth`, ACL password hashes). The password is passed through
+- Secrets are redacted (`requirepass`, `masterauth`/`primaryauth`, ACL password hashes). The password is passed through
   the environment, not on the command line.
 
 ## Quick start

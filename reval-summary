@@ -21,7 +21,7 @@ shopt -u patsub_replacement 2>/dev/null || true
 export LC_ALL=C
 export TZ=UTC
 
-readonly VERSION="1.0"
+readonly VERSION="1.1"
 readonly TOOL="reval-summary"
 
 # --------------------------------------------------------------- defaults ---
@@ -56,7 +56,7 @@ NODE_SPECIFIC_CFG=" port tls-port pidfile logfile dir dbfilename appendfilename 
  cluster-announce-tls-port cluster-announce-hostname cluster-announce-human-nodename
  cluster-announce-client-ipv4 cluster-announce-client-ipv6 cluster-port replicaof slaveof bind
  bind-source-addr unixsocket syslog-ident replica-announce-ip replica-announce-port
- slave-announce-ip slave-announce-port masterauth requirepass tls-cert-file tls-key-file
+ slave-announce-ip slave-announce-port masterauth primaryauth requirepass tls-cert-file tls-key-file
  tls-client-cert-file tls-client-key-file tls-ca-cert-file tls-ca-cert-dir tls-dh-params-file
  unixsocketperm daemonize supervised "
 
@@ -354,7 +354,7 @@ collect_node() { # HOST PORT DIR
   if run_cmd "$d/config.raw" "$h" "$p" CONFIG GET '*'; then
     awk 'NR % 2 == 1 { sub(/\r$/, ""); k = $0; next }
          { sub(/\r$/, ""); v = $0
-           if (k ~ /^(requirepass|masterauth|tls-key-file-pass|tls-client-key-file-pass)$/ && v != "")
+           if (k ~ /^(requirepass|masterauth|primaryauth|tls-key-file-pass|tls-client-key-file-pass)$/ && v != "")
              v = "<redacted>"
            print k "\t" v }' "$d/config.raw" > "$d/config.txt"
   fi
@@ -1092,7 +1092,7 @@ check_node() {
   elif [[ $role == slave ]]; then
     if [[ ${I[master_link_status]:-} != up ]]; then
       add CRIT "Replication" "Replication link down" "Link to primary ${I[master_host]:-?}:${I[master_port]:-?} is ${I[master_link_status]:-?} (down for ${I[master_link_down_since_seconds]:-?}s)." \
-        "Check network, masterauth/masteruser, the primary's log and protected-mode/bind on the primary."
+        "Check network, primaryauth/primaryuser (masterauth/masteruser), the primary's log and protected-mode/bind on the primary."
     elif (( ${I[master_last_io_seconds_ago]:-0} > 30 )); then
       add WARN "Replication" "No data from primary recently" "master_last_io_seconds_ago=${I[master_last_io_seconds_ago]}." \
         "The primary pings replicas every repl-ping-replica-period seconds; a long silence means network or primary problems."
